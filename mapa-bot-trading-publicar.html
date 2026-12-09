@@ -1,0 +1,595 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}
+@media print{
+  .diagram-card,.term,.status-col,.note,figure{break-inside:avoid;page-break-inside:avoid}
+  section{break-inside:avoid-page}
+}
+</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Mapa del Bot de Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---- tokens ----
+     layout: columna central angosta (lectura), diagramas a ancho completo de su contenedor
+  */
+  :root{
+    --bg:#f4f6f5;
+    --surface:#ffffff;
+    --surface-2:#edf1f0;
+    --fg:#17222a;
+    --muted:#5c6c74;
+    --border:#d7dfe0;
+    --accent:#b07a22;
+    --accent-soft:#f1e3c8;
+    --pos:#1f8f6b;
+    --pos-soft:#dcf0e7;
+    --neg:#c2473a;
+    --neg-soft:#f6dedb;
+    --font-head:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,monospace;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0d151c;
+      --surface:#141f28;
+      --surface-2:#1a2730;
+      --fg:#e7edf0;
+      --muted:#8ea0a9;
+      --border:#2a3942;
+      --accent:#e0ab54;
+      --accent-soft:#3a2f1a;
+      --pos:#3fc693;
+      --pos-soft:#153327;
+      --neg:#e07768;
+      --neg-soft:#3a1e1c;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d151c;
+    --surface:#141f28;
+    --surface-2:#1a2730;
+    --fg:#e7edf0;
+    --muted:#8ea0a9;
+    --border:#2a3942;
+    --accent:#e0ab54;
+    --accent-soft:#3a2f1a;
+    --pos:#3fc693;
+    --pos-soft:#153327;
+    --neg:#e07768;
+    --neg-soft:#3a1e1c;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-body);
+    line-height:1.55;
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+  }
+  .wrap{max-width:860px;margin:0 auto;padding-block:40px 80px}
+  .wide{max-width:980px;margin-inline:auto}
+
+  h1,h2,h3{font-family:var(--font-head);font-weight:600;line-height:1.2;text-wrap:balance}
+  h1{font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 6px}
+  h2{font-size:clamp(1.15rem,3vw,1.4rem);margin:0 0 4px}
+  p{margin:0 0 1em;color:var(--fg)}
+  .lead{color:var(--muted);font-size:1.02rem;max-width:62ch}
+
+  .eyebrow{
+    font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 8px;display:block
+  }
+
+  .steps{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
+  .steps li{
+    display:flex;align-items:center;gap:7px;
+    font-family:var(--font-mono);font-size:.78rem;
+    padding:7px 12px;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface);color:var(--muted)
+  }
+  .steps li.done{color:var(--pos);border-color:var(--pos-soft);background:var(--pos-soft)}
+  .steps li.now{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft);font-weight:600}
+  .steps .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+
+  section{margin-top:56px}
+  section > .eyebrow{margin-bottom:8px}
+
+  figure{margin:20px 0 0;padding:0}
+  .diagram-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:18px 16px 14px;overflow-x:auto
+  }
+  .diagram-card svg{display:block;width:100%;height:auto;min-width:640px}
+  figcaption{
+    margin-top:10px;font-size:.88rem;color:var(--muted);max-width:64ch
+  }
+  .legend{
+    display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;
+    font-family:var(--font-mono);font-size:.72rem;color:var(--muted)
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+
+  .glossary{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:12px;margin-top:18px
+  }
+  .term{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:14px 15px;min-width:0
+  }
+  .term dt{
+    font-family:var(--font-head);font-weight:600;font-size:.95rem;margin-bottom:4px;
+  }
+  .term dd{margin:0;color:var(--muted);font-size:.88rem}
+
+  .status-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+  @media(min-width:640px){.status-grid{grid-template-columns:1fr 1fr}}
+  .status-col{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px
+  }
+  .status-col h3{font-size:.85rem;font-family:var(--font-mono);letter-spacing:.03em;
+    text-transform:uppercase;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .status-col.have h3{color:var(--pos)}
+  .status-col.need h3{color:var(--accent)}
+  .status-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .status-list li{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+  .status-list li svg{flex:none;width:16px;height:16px;margin-top:3px}
+
+  .note{
+    background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+    padding:12px 14px;font-size:.87rem;color:var(--fg);margin-top:14px;max-width:72ch
+  }
+  .note strong{font-family:var(--font-head)}
+  .note.pending{background:var(--accent-soft);border-color:var(--accent)}
+
+  footer{
+    margin-top:64px;padding-top:20px;border-top:1px solid var(--border);
+    color:var(--muted);font-size:.88rem
+  }
+  code{font-family:var(--font-mono);font-size:.85em;background:var(--surface-2);
+    padding:.1em .4em;border-radius:5px}
+</style>
+
+<div class="wrap">
+
+  <span class="eyebrow">Estrategias de Trading — repaso visual</span>
+  <h1>Cómo va quedando armado el bot</h1>
+  <p class="lead">Esto acompaña el resumen que ya leíste: los mismos conceptos, pero con dibujos de por medio para ver de un vistazo cómo decide el bot y cómo se conectan las piezas entre sí.</p>
+
+  <ul class="steps">
+    <li class="done"><span class="dot"></span>1. Idea</li>
+    <li class="done"><span class="dot"></span>2. Herramientas y cuentas</li>
+    <li class="now"><span class="dot"></span>3. Código inicial — en curso</li>
+  </ul>
+  <p style="margin-top:14px;font-size:.85rem;color:var(--muted)">Actualización (2026-12-08): se probaron 3 estrategias de prueba para afinar el proceso (ninguna pasó el filtro todavía, no era el objetivo). Ahora se pausa el contenido de estrategias y se pasa a diseñar la arquitectura técnica — servidor, Docker, base de datos — ver Diagrama 4, más abajo.</p>
+  <p style="margin-top:6px;font-size:.85rem;color:var(--muted)">Actualización (2026-12-09): un análisis estadístico bajó el filtro de aprobación de 60% a 55% (Diagrama 1, ya actualizado), y se agregaron selector de apalancamiento, tipo de entrada y exchange al frontend, más la idea del "pozo de reserva" — ver Diagrama 5, al final.</p>
+
+  <section>
+    <span class="eyebrow">Diagrama 1</span>
+    <h2>Cómo decide el bot si una estrategia se lanza</h2>
+    <p class="lead">El camino que recorre una estrategia desde que la elegís hasta que opera de verdad — incluido el loop de "todavía no, ajustá y probá de nuevo".</p>
+
+    <figure>
+      <div class="diagram-card">
+        <svg viewBox="0 0 1040 420" role="img" aria-label="Diagrama de flujo: se elige una estrategia, se corre un backtest, y si el winrate es de al menos 5,5 sobre 10 y la relación riesgo-beneficio de al menos 1 a 1.5, se lanza al exchange elegido en modo automático o manual; si no cumple ese piso, se ajusta un parámetro y se vuelve a probar.">
+          <defs>
+            <marker id="arA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+            </marker>
+            <marker id="arAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--pos)"/>
+            </marker>
+            <marker id="arNeg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--neg)"/>
+            </marker>
+          </defs>
+
+          <!-- loop: ajustás parámetro -->
+          <rect x="230" y="28" width="150" height="58" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="305" y="52" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--font-body)">Ajustás un</text>
+          <text x="305" y="68" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--font-body)">parámetro (ej. RSI)</text>
+
+          <!-- elegís estrategia -->
+          <rect x="20" y="165" width="150" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="95" y="194" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-body)">Elegís la</text>
+          <text x="95" y="211" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-body)">estrategia</text>
+
+          <!-- backtest -->
+          <rect x="230" y="165" width="150" height="70" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="305" y="194" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-body)">Backtest</text>
+          <text x="305" y="211" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--font-body)">(Strategy Tester)</text>
+
+          <!-- diamond -->
+          <polygon points="545,110 650,200 545,290 440,200" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.75"/>
+          <text x="545" y="178" text-anchor="middle" font-size="11.5" fill="var(--fg)" font-family="var(--font-body)">¿Winrate ≥</text>
+          <text x="545" y="194" text-anchor="middle" font-size="12.5" fill="var(--accent)" font-family="var(--font-mono)" font-weight="600">5,5/10</text>
+          <text x="545" y="212" text-anchor="middle" font-size="11.5" fill="var(--fg)" font-family="var(--font-body)">y RR ≥</text>
+          <text x="545" y="228" text-anchor="middle" font-size="12.5" fill="var(--accent)" font-family="var(--font-mono)" font-weight="600">1 : 1.5</text>
+
+          <!-- se lanza -->
+          <rect x="705" y="165" width="155" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="782" y="194" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-body)">Se lanza en</text>
+          <text x="782" y="211" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-body)">el exchange</text>
+
+          <!-- exchange elegido -->
+          <rect x="920" y="165" width="100" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="970" y="198" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Exchange</text>
+          <text x="970" y="214" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">(elegible)</text>
+
+          <!-- telegram -->
+          <rect x="705" y="310" width="155" height="60" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="782" y="334" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--font-body)">Telegram:</text>
+          <text x="782" y="350" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--font-body)">¿lo aprobás?</text>
+
+          <!-- arrows -->
+          <line x1="170" y1="200" x2="224" y2="200" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arA)"/>
+
+          <line x1="380" y1="200" x2="434" y2="200" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arA)"/>
+          <text x="407" y="190" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">resultado</text>
+
+          <!-- no -> ajustar (loop) -->
+          <polyline points="545,110 545,57 386,57" fill="none" stroke="var(--neg)" stroke-width="1.5" marker-end="url(#arNeg)"/>
+          <text x="545" y="98" text-anchor="middle" font-size="11" fill="var(--neg)" font-family="var(--font-body)" font-weight="600">No</text>
+
+          <!-- ajustar -> backtest -->
+          <line x1="305" y1="86" x2="305" y2="159" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arA)"/>
+          <text x="318" y="122" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">reintenta</text>
+
+          <!-- si -> se lanza -->
+          <line x1="650" y1="200" x2="699" y2="200" stroke="var(--pos)" stroke-width="1.75" marker-end="url(#arAccent)"/>
+          <text x="675" y="188" text-anchor="middle" font-size="11" fill="var(--pos)" font-family="var(--font-body)" font-weight="600">Sí</text>
+
+          <!-- se lanza -> weex (auto) -->
+          <line x1="860" y1="195" x2="914" y2="195" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arA)"/>
+          <text x="887" y="183" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">automática</text>
+
+          <!-- se lanza -> telegram -->
+          <line x1="782" y1="235" x2="782" y2="304" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arA)"/>
+          <text x="800" y="272" font-size="10" fill="var(--muted)" font-family="var(--font-body)">manual</text>
+
+          <!-- telegram -> weex -->
+          <polyline points="860,340 950,340 950,239" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arA)"/>
+          <text x="915" y="332" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">sí, entra</text>
+        </svg>
+      </div>
+      <figcaption>Una estrategia solo llega a operar en vivo si el backtest da 5,5 de cada 10 operaciones ganadoras (o más) y arriesga 1 para poder ganar al menos 1,5. Si no llega a ese piso, el bot sugiere ajustar un parámetro y probar de nuevo — nunca se lanza "a ver qué pasa". (Filtro bajado de 6/10 a 5,5/10 el 2026-12-09 — ver Diagrama 5.)</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <span class="eyebrow">Diagrama 2</span>
+    <h2>Cómo se hablan las piezas entre sí</h2>
+    <p class="lead">Quién le manda qué a quién, desde que TradingView detecta la señal hasta que la orden llega al exchange elegido.</p>
+
+    <figure>
+      <div class="diagram-card">
+        <svg viewBox="0 0 1040 400" role="img" aria-label="Diagrama de arquitectura: trader.dev opcionalmente inspira a TradingView; TradingView manda un webhook por HTTPS a Cloudflare Tunnel, que lo reenvía al bot que corre en el servidor Proxmox de la red Gus-Crypto; el bot manda la orden al exchange elegido vía su API usando ccxt, y si la estrategia es manual, también avisa por Telegram antes de operar.">
+          <defs>
+            <marker id="arB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+            </marker>
+          </defs>
+
+          <!-- trader.dev (secondary) -->
+          <rect x="20" y="18" width="190" height="54" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.25" stroke-dasharray="4 4"/>
+          <text x="115" y="39" text-anchor="middle" font-size="12.5" fill="var(--muted)" font-family="var(--font-head)" font-weight="600">trader.dev</text>
+          <text x="115" y="56" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">catálogo opcional</text>
+
+          <!-- TradingView -->
+          <rect x="20" y="150" width="210" height="95" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="125" y="182" text-anchor="middle" font-size="14" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">TradingView</text>
+          <text x="125" y="202" text-anchor="middle" font-size="11" fill="var(--fg)" font-family="var(--font-body)">Pine Script +</text>
+          <text x="125" y="217" text-anchor="middle" font-size="11" fill="var(--fg)" font-family="var(--font-body)">Strategy Tester</text>
+
+          <!-- dashed trader.dev -> TV -->
+          <line x1="115" y1="72" x2="115" y2="144" stroke="var(--muted)" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#arB)"/>
+          <text x="128" y="112" font-size="10" fill="var(--muted)" font-family="var(--font-body)">inspiración</text>
+
+          <!-- Cloudflare Tunnel -->
+          <rect x="340" y="172" width="170" height="60" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="425" y="196" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Cloudflare</text>
+          <text x="425" y="213" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Tunnel</text>
+
+          <line x1="230" y1="197" x2="334" y2="197" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arB)"/>
+          <text x="282" y="186" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">webhook (HTTPS)</text>
+
+          <!-- Bot -->
+          <rect x="600" y="150" width="220" height="100" rx="12" fill="var(--pos-soft)" stroke="var(--pos)" stroke-width="1.5"/>
+          <text x="710" y="180" text-anchor="middle" font-size="14" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Tu bot</text>
+          <text x="710" y="200" text-anchor="middle" font-size="11" fill="var(--fg)" font-family="var(--font-body)">Proxmox — Gus-Crypto</text>
+          <text x="710" y="217" text-anchor="middle" font-size="11" fill="var(--fg)" font-family="var(--font-body)">(frontend + riesgo)</text>
+
+          <line x1="510" y1="202" x2="594" y2="196" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arB)"/>
+          <text x="552" y="185" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">reenvía</text>
+
+          <!-- exchange elegido -->
+          <rect x="890" y="160" width="130" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="955" y="199" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Exchange</text>
+          <text x="955" y="217" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">(elegible)</text>
+
+          <line x1="820" y1="195" x2="884" y2="195" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arB)"/>
+          <text x="852" y="178" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">orden (API,</text>
+          <text x="852" y="191" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">vía ccxt)</text>
+
+          <!-- Telegram -->
+          <rect x="600" y="300" width="220" height="60" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="710" y="335" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Tu Telegram</text>
+
+          <line x1="710" y1="250" x2="710" y2="294" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arB)"/>
+          <text x="728" y="275" font-size="10" fill="var(--muted)" font-family="var(--font-body)">si es manual: aviso</text>
+        </svg>
+      </div>
+      <figcaption>trader.dev queda afuera del camino principal (línea punteada): solo lo consultás de vez en cuando como inspiración. Lo demás es el circuito real: TradingView detecta la señal y la manda por webhook; el túnel de Cloudflare la hace llegar a tu bot sin abrir puertos nuevos en tu router; tu bot decide y, según el modo, opera directo en el exchange elegido (WEEX, MEXC u otro — ver comparación de comisiones en Diagrama 5) o te consulta primero por Telegram.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <span class="eyebrow">Diagrama 3</span>
+    <h2>El objetivo de capital obligatorio ("The Trading Capital")</h2>
+    <p class="lead">Se suma una meta de fondo: además de decidir si una estrategia entra, el bot apunta a que el capital se duplique cada ciclo — y el tamaño de cada operación se recalcula a medida que eso pasa.</p>
+
+    <figure>
+      <div class="diagram-card">
+        <svg viewBox="0 0 1040 280" role="img" aria-label="Diagrama de crecimiento compuesto: en el ciclo 1 el capital va de 100 a 200 dólares con 20 operaciones apuntando a 5% cada una; en el ciclo 2 va de 200 a 400; en el ciclo 3 va de 400 a 800; cada ciclo arranca con el capital duplicado del ciclo anterior.">
+          <defs>
+            <marker id="arC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+            </marker>
+          </defs>
+
+          <line x1="20" y1="240" x2="1020" y2="240" stroke="var(--border)" stroke-width="1.25"/>
+
+          <!-- Ciclo 1 -->
+          <rect x="40" y="150" width="260" height="90" rx="8" fill="var(--pos-soft)" stroke="var(--pos)" stroke-width="1.5"/>
+          <text x="170" y="138" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Ciclo 1</text>
+          <text x="170" y="192" text-anchor="middle" font-size="13" fill="var(--pos)" font-family="var(--font-mono)" font-weight="600">$100 → $200</text>
+          <text x="170" y="210" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">20 operaciones · meta 5% c/u</text>
+
+          <!-- Ciclo 2 -->
+          <rect x="380" y="100" width="260" height="140" rx="8" fill="var(--pos-soft)" stroke="var(--pos)" stroke-width="1.5"/>
+          <text x="510" y="88" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Ciclo 2</text>
+          <text x="510" y="167" text-anchor="middle" font-size="13" fill="var(--pos)" font-family="var(--font-mono)" font-weight="600">$200 → $400</text>
+          <text x="510" y="185" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">20 operaciones · meta 5% c/u</text>
+
+          <!-- Ciclo 3 -->
+          <rect x="720" y="40" width="260" height="200" rx="8" fill="var(--pos-soft)" stroke="var(--pos)" stroke-width="1.5"/>
+          <text x="850" y="28" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Ciclo 3</text>
+          <text x="850" y="137" text-anchor="middle" font-size="13" fill="var(--pos)" font-family="var(--font-mono)" font-weight="600">$400 → $800</text>
+          <text x="850" y="155" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">20 operaciones · meta 5% c/u</text>
+
+          <!-- flechas "se duplica" -->
+          <polyline points="300,150 340,150 340,100 374,100" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arC)"/>
+          <text x="340" y="130" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">se duplica</text>
+
+          <polyline points="640,100 680,100 680,40 714,40" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arC)"/>
+          <text x="680" y="75" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">se duplica</text>
+
+          <text x="1000" y="140" text-anchor="middle" font-size="20" fill="var(--muted)" font-family="var(--font-body)">⋯</text>
+          <text x="1000" y="165" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-body)">sigue así</text>
+        </svg>
+      </div>
+      <figcaption>Ejemplo con el capital de la plantilla ($100) — el número real todavía no está definido. Cada barra es un ciclo de 4 semanas (20 operaciones), apuntando a un 5% de ganancia por operación; si se cumple, el capital del ciclo siguiente arranca duplicado, y el tamaño de cada operación nueva se recalcula sobre ese capital más grande.</figcaption>
+    </figure>
+
+    <div class="note pending">
+      <strong>Pendiente de definir:</strong> qué hace el bot el día que una operación no llega a esa meta de 5%. Hasta que esa regla esté clara, el tamaño de operación no debería depender todavía de este esquema en el código.
+    </div>
+    <div class="note">
+      <strong>Para tener en cuenta (no es consejo financiero, es una cuenta):</strong> sostener un 5% de ganancia por operación, todos los días, es una vara muy exigente — la gran mayoría de traders no lo sostienen en el tiempo. No es un freno a la idea, es un dato para pensar la regla de arriba con eso en mente.
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Diagrama 4 — nuevo</span>
+    <h2>Qué hay adentro del servidor (192.168.210.2)</h2>
+    <p class="lead">Este es el "Tu bot" del Diagrama 2, abierto en detalle: es la misma máquina Proxmox/Gus-Crypto de siempre, ahora con nombre concreto — Ubuntu, con todo corriendo en contenedores Docker separados, y PostgreSQL como la única base de datos.</p>
+
+    <figure>
+      <div class="diagram-card">
+        <svg viewBox="0 0 1040 460" role="img" aria-label="Diagrama de arquitectura del servidor 192.168.210.2 (Ubuntu + Docker): un contenedor cloudflared recibe el webhook de TradingView y se lo pasa al contenedor bot-core, que lee y escribe en el contenedor de PostgreSQL, manda órdenes al exchange elegido vía API y avisos a Telegram; un contenedor frontend, al que Gus entra desde el navegador, se comunica con bot-core y lee datos de PostgreSQL para mostrar el tablero, incluyendo los selectores de apalancamiento, tipo de entrada y exchange.">
+          <defs>
+            <marker id="arD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+            </marker>
+          </defs>
+
+          <text x="70" y="82" font-size="13" fill="var(--accent)" font-family="var(--font-mono)" font-weight="600">SERVIDOR 192.168.210.2 — UBUNTU + DOCKER</text>
+          <rect x="50" y="90" width="820" height="280" rx="16" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+          <!-- Vos (navegador) -->
+          <rect x="630" y="20" width="130" height="55" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="695" y="42" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Vos</text>
+          <text x="695" y="60" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">(navegador)</text>
+          <line x1="695" y1="75" x2="695" y2="136" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+
+          <!-- cloudflared -->
+          <rect x="80" y="140" width="170" height="90" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="165" y="178" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">cloudflared</text>
+          <text x="165" y="196" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">(túnel, contenedor)</text>
+
+          <!-- bot-core -->
+          <rect x="300" y="120" width="230" height="130" rx="10" fill="var(--pos-soft)" stroke="var(--pos)" stroke-width="1.5"/>
+          <text x="415" y="152" text-anchor="middle" font-size="14" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">bot-core</text>
+          <text x="415" y="172" text-anchor="middle" font-size="10.5" fill="var(--fg)" font-family="var(--font-body)">webhook · riesgo ·</text>
+          <text x="415" y="188" text-anchor="middle" font-size="10.5" fill="var(--fg)" font-family="var(--font-body)">ejecutor · Telegram</text>
+          <text x="415" y="207" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-mono)">(contenedor)</text>
+
+          <!-- frontend -->
+          <rect x="600" y="140" width="190" height="90" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="695" y="178" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">frontend</text>
+          <text x="695" y="196" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">(web, contenedor)</text>
+
+          <!-- postgres -->
+          <rect x="300" y="300" width="230" height="90" rx="10" fill="var(--surface)" stroke="var(--pos)" stroke-width="1.5"/>
+          <text x="415" y="333" text-anchor="middle" font-size="14" fill="var(--pos)" font-family="var(--font-head)" font-weight="600">PostgreSQL</text>
+          <text x="415" y="351" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">estrategias · trades ·</text>
+          <text x="415" y="366" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--font-body)">capital por ciclo</text>
+
+          <!-- exchange elegido / Telegram externos -->
+          <rect x="900" y="190" width="120" height="55" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="960" y="215" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Exchange</text>
+          <text x="960" y="230" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-body)">(elegible)</text>
+
+          <rect x="900" y="270" width="120" height="55" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="960" y="302" text-anchor="middle" font-size="13" fill="var(--fg)" font-family="var(--font-head)" font-weight="600">Telegram</text>
+
+          <!-- arrows -->
+          <text x="40" y="162" font-size="10" fill="var(--muted)" font-family="var(--font-body)">webhook</text>
+          <text x="40" y="174" font-size="10" fill="var(--muted)" font-family="var(--font-body)">TradingView</text>
+          <line x1="10" y1="185" x2="76" y2="185" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+
+          <line x1="250" y1="185" x2="296" y2="185" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+          <text x="273" y="172" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font-body)">reenvía</text>
+
+          <line x1="530" y1="160" x2="596" y2="160" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+          <text x="563" y="148" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-body)">API interna (REST)</text>
+
+          <line x1="415" y1="250" x2="415" y2="296" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+          <text x="440" y="275" font-size="9.5" fill="var(--muted)" font-family="var(--font-body)">lee / escribe</text>
+
+          <line x1="600" y1="225" x2="536" y2="298" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+          <text x="556" y="255" font-size="9.5" fill="var(--muted)" font-family="var(--font-body)">lee datos</text>
+
+          <polyline points="530,172 560,172 560,217 894,217" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+          <text x="700" y="207" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-body)">orden (API, ccxt)</text>
+
+          <polyline points="530,198 578,198 578,297 894,297" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arD)"/>
+          <text x="700" y="287" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-body)">aviso / aprobación</text>
+        </svg>
+      </div>
+      <figcaption>Cuatro piezas, cada una en su propio contenedor Docker dentro del mismo Ubuntu: <code>cloudflared</code> recibe el webhook sin abrir puertos nuevos en el router; <code>bot-core</code> decide, ejecuta en el exchange elegido y avisa por Telegram; <code>PostgreSQL</code> guarda todo (estrategias, operaciones, progreso de capital); <code>frontend</code> es el tablero donde vos mirás, aprobás y elegís apalancamiento/tipo de entrada/exchange. Esto es un primer borrador para discutir — todavía no se escribió ni una línea de código.</figcaption>
+    </figure>
+
+    <h2 style="margin-top:32px;font-size:1.02rem">Contenedores Docker (borrador)</h2>
+    <dl class="glossary">
+      <div class="term"><dt>cloudflared</dt><dd>Solo hace de puerta de entrada: recibe el webhook de TradingView por el túnel y se lo pasa a <code>bot-core</code>. No toma decisiones.</dd></div>
+      <div class="term"><dt>bot-core</dt><dd>El cerebro: recibe la señal, aplica el filtro de riesgo/circuit breaker, calcula el tamaño de la operación (con la lógica de "The Trading Capital", el apalancamiento y el tipo de entrada elegidos), manda la orden al exchange elegido (vía ccxt) y avisa por Telegram si la estrategia está en modo manual.</dd></div>
+      <div class="term"><dt>frontend</dt><dd>El tablero web: catálogo de estrategias, resultados de backtest, progreso diario/semanal/de ciclo, historial de operaciones, botón de aprobar/pausar cada estrategia, y selectores de apalancamiento, tipo de entrada (fijo/variable) y exchange.</dd></div>
+      <div class="term"><dt>PostgreSQL</dt><dd>Una sola base de datos para todo: la usan <code>bot-core</code> y <code>frontend</code>, cada uno con su propio usuario y permisos.</dd></div>
+    </dl>
+
+    <h2 style="margin-top:32px;font-size:1.02rem">Tablas de la base (primer borrador)</h2>
+    <dl class="glossary">
+      <div class="term"><dt>strategies</dt><dd>Cada estrategia: nombre, origen, código (Pine u otro), parámetros, estado (manual/automática).</dd></div>
+      <div class="term"><dt>backtests</dt><dd>Resultados de cada backtest corrido: winrate, RR, profit factor, drawdown, si pasó el filtro 55%/1:1.5 o no.</dd></div>
+      <div class="term"><dt>trades</dt><dd>Cada operación real: estrategia, símbolo, entrada/salida, resultado, si fue automática o aprobada por Telegram.</dd></div>
+      <div class="term"><dt>capital_cycles</dt><dd>Cada ciclo de 4 semanas de "The Trading Capital": capital inicial, meta del ciclo, capital actual.</dd></div>
+      <div class="term"><dt>capital_days</dt><dd>Cada día dentro de un ciclo: meta del día (5%), resultado real, si se cumplió o no. Pendiente de diseñar: campos para apalancamiento, tipo de entrada, exchange usado y movimientos del "pozo de reserva".</dd></div>
+    </dl>
+
+    <div class="note pending">
+      <strong>Nota técnica (importante, a tener en cuenta):</strong> el server ya está funcionando y se puede alcanzar desde tu Mac por la LAN, pero el puente que esta sesión usa para trabajar en tu Mac solo puede hacer pedidos HTTP(S) a sitios autorizados — no puede abrir una conexión SSH directa a <code>192.168.210.2</code>. Para configurar el server de verdad (instalar los contenedores, crear la base, etc.) vamos a necesitar que los comandos se ejecuten desde tu Mac con una conexión SSH tuya (yo te puedo ir dando los comandos exactos paso a paso), o buscar otra vía. Esto no cambia el diseño de arriba, solo cómo lo vamos a poner en marcha después.
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Diagrama 5 — nuevo</span>
+    <h2>Apalancamiento, tipo de entrada y comisiones (2026-12-09)</h2>
+    <p class="lead">Tres cosas que antes estaban fijas en el diseño y ahora el frontend tiene que dejar elegir, más un número que faltaba: cuánto se come cada operación en comisiones según el exchange.</p>
+
+    <h2 style="margin-top:28px;font-size:1.02rem">Lo que ahora es elegible</h2>
+    <dl class="glossary">
+      <div class="term"><dt>Apalancamiento</dt><dd>x2, x4 o x5. A mayor apalancamiento, mayor ganancia esperada por día, pero también mayor pérdida posible en un mal día — escala casi en línea recta con el resultado, para los dos lados.</dd></div>
+      <div class="term"><dt>Tipo de entrada</dt><dd><strong>Fijo:</strong> cada operación arriesga siempre el mismo monto base ($100), pase lo que pase antes ese día. <strong>Variable (compuesto):</strong> cada operación arriesga un % sobre el capital real del momento, que sube o baja según cómo venga el día.</dd></div>
+      <div class="term"><dt>Exchange</dt><dd>Antes fijo en WEEX. Ahora elegible, porque ccxt (la librería ya elegida para mandar órdenes) habla con todos por igual — no es trabajo extra de arquitectura.</dd></div>
+      <div class="term"><dt>Pozo de reserva</dt><dd>Idea nueva, todavía sin diseñar en detalle: una segunda billetera que repone el capital operativo hasta completar el monto fijo después de una pérdida — hace falta solo en el modo "fijo".</dd></div>
+    </dl>
+
+    <h2 style="margin-top:28px;font-size:1.02rem">Comisiones por exchange (futuros, investigado)</h2>
+    <p class="lead">Dato de fuentes de terceros, todavía sin confirmar en la web oficial de cada exchange. "Taker" es la tarifa que se paga casi siempre en este tipo de bot, porque entra y sale a precio de mercado.</p>
+    <div class="diagram-card" style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:.88rem;min-width:520px">
+        <thead>
+          <tr style="text-align:left;border-bottom:1px solid var(--border)">
+            <th style="padding:8px 10px">Exchange</th>
+            <th style="padding:8px 10px">Comisión taker</th>
+            <th style="padding:8px 10px">P&amp;L esperado/día (x2, winrate 55%, neto de comisiones)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 10px">WEEX (elección actual)</td><td style="padding:8px 10px;font-family:var(--font-mono)">0,080%</td><td style="padding:8px 10px;font-family:var(--font-mono);color:var(--pos)">+$2,59</td></tr>
+          <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 10px">MEXC</td><td style="padding:8px 10px;font-family:var(--font-mono)">~0,02–0,04%</td><td style="padding:8px 10px;font-family:var(--font-mono);color:var(--pos)">+$3,79</td></tr>
+          <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 10px">Binance / OKX</td><td style="padding:8px 10px;font-family:var(--font-mono)">0,05%</td><td style="padding:8px 10px;font-family:var(--font-mono);color:var(--pos)">+$3,31</td></tr>
+          <tr><td style="padding:8px 10px">Bybit / KuCoin</td><td style="padding:8px 10px;font-family:var(--font-mono)">0,055–0,06%</td><td style="padding:8px 10px;font-family:var(--font-mono);color:var(--pos)">+$3,07</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>En criollo:</strong> es como el peaje de una autopista. Cuantas más veces entrás y salís en el día (más operaciones), más peajes pagás — y algunos exchanges cobran un peaje más caro que otros por la misma vuelta. Con el RR real del filtro (1:1,5) ningún exchange de la lista vuelve el día negativo en promedio; el más caro (WEEX) simplemente deja menos ganancia que el más barato (MEXC) — entre $1,20 y $3,20 menos por día, según el apalancamiento.
+    </div>
+    <div class="note pending">
+      <strong>Sin decisión tomada todavía:</strong> con estos números, MEXC rinde mejor que WEEX en todos los escenarios probados. Antes de cambiar el exchange principal falta confirmar la tarifa oficial de MEXC para cuentas que operan por API (no la promoción "0 Fee Fest", que las excluye) y que soporte bien el apalancamiento que necesita el bot.
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Glosario</span>
+    <h2>Términos, uno por uno</h2>
+    <dl class="glossary">
+      <div class="term"><dt>Frontend web</dt><dd>La parte visual de un programa: lo que ves y tocás en el navegador, sin escribir código ni comandos.</dd></div>
+      <div class="term"><dt>Backtest</dt><dd>Un simulacro: probar la estrategia contra precios históricos para ver cómo le hubiera ido antes de arriesgar plata real.</dd></div>
+      <div class="term"><dt>Winrate</dt><dd>El porcentaje de operaciones que cierran en ganancia. El filtro actual del bot exige 5,5/10 (55%) o más — bajó desde 6/10 (60%) el 2026-12-09.</dd></div>
+      <div class="term"><dt>RR (riesgo/beneficio)</dt><dd>Cuánto arriesgás contra cuánto podés ganar. 1:1.5 es "arriesgo 1 para ganar 1,5".</dd></div>
+      <div class="term"><dt>Circuit breaker</dt><dd>Un freno automático que para el bot si pierde más de lo tolerable en un período.</dd></div>
+      <div class="term"><dt>Compounding (interés compuesto)</dt><dd>Reinvertir la ganancia para que el próximo porcentaje se calcule sobre una base más grande — por eso el capital no crece en línea recta, se acelera.</dd></div>
+      <div class="term"><dt>Ciclo</dt><dd>Un bloque de 4 semanas (20 operaciones) con una meta propia: si se cumple, el capital se duplica y el ciclo siguiente arranca con esa base más grande.</dd></div>
+      <div class="term"><dt>Pine Script</dt><dd>El lenguaje propio de TradingView para escribir indicadores y estrategias.</dd></div>
+      <div class="term"><dt>Strategy Tester</dt><dd>La herramienta de backtest que ya trae TradingView: corre la estrategia y te da winrate, ganancia promedio, etc.</dd></div>
+      <div class="term"><dt>RSI / EMA</dt><dd>Indicadores técnicos: el RSI mide si el precio subió o bajó "demasiado rápido"; la EMA es un promedio de precio que marca la tendencia.</dd></div>
+      <div class="term"><dt>Webhook</dt><dd>Un mensajero automático: cuando pasa algo, una plataforma le manda sola un aviso a una dirección de internet que vos le diste.</dd></div>
+      <div class="term"><dt>HTTPS</dt><dd>El protocolo seguro y cifrado de internet — el candadito del navegador. TradingView exige mandar el webhook por ahí.</dd></div>
+      <div class="term"><dt>API / API key</dt><dd>La "ventanilla" por la que un programa le pide cosas a otro sin que haya una persona de por medio. La API key es la clave que identifica a tu bot, con permisos que se pueden limitar.</dd></div>
+      <div class="term"><dt>ccxt</dt><dd>Una librería gratuita que permite que un programa hable con muchos exchanges distintos del mismo modo, sin programar cada conexión por separado.</dd></div>
+      <div class="term"><dt>Cloudflare Tunnel</dt><dd>Evita abrir un puerto en tu router: tu servidor "llama hacia afuera" para armar la conexión, en vez de dejar una puerta abierta.</dd></div>
+      <div class="term"><dt>Proxmox</dt><dd>El programa que ya usás para tener varias computadoras virtuales dentro de un mismo servidor físico — ahí vive la VM Ubuntu del bot (192.168.210.2).</dd></div>
+      <div class="term"><dt>Docker</dt><dd>Empaqueta cada pieza del bot (frontend, bot-core, etc.) en su propia "caja" aislada, con todo lo que necesita adentro — así no se pisan entre sí ni con el resto del sistema.</dd></div>
+      <div class="term"><dt>Contenedor</dt><dd>Una de esas "cajas" de Docker en marcha: un programa corriendo aislado del resto, pero que puede hablar con los demás contenedores si se lo permitís.</dd></div>
+      <div class="term"><dt>PostgreSQL</dt><dd>El motor de base de datos elegido para este proyecto: guarda de forma ordenada y permanente estrategias, operaciones y el progreso del capital.</dd></div>
+      <div class="term"><dt>Bot de Telegram / @BotFather</dt><dd>@BotFather es "un bot que crea bots" en Telegram; te da un token para que tu programa te mande mensajes automáticos.</dd></div>
+      <div class="term"><dt>Dry-run</dt><dd>Modo simulado: operar con plata ficticia para probar que todo funciona, sin riesgo real.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <span class="eyebrow">Inventario</span>
+    <h2>Qué ya tenés y qué falta</h2>
+    <div class="status-grid">
+      <div class="status-col have">
+        <h3>Ya tenés</h3>
+        <ul class="status-list">
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--pos-soft)"/><path d="M4.5 8.3L7 10.8L11.5 5.5" stroke="var(--pos)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> TradingView Premium</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--pos-soft)"/><path d="M4.5 8.3L7 10.8L11.5 5.5" stroke="var(--pos)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Cuentas en WEEX, Binance y MEXC</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--pos-soft)"/><path d="M4.5 8.3L7 10.8L11.5 5.5" stroke="var(--pos)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> API key de trader.dev (plan Free)</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--pos-soft)"/><path d="M4.5 8.3L7 10.8L11.5 5.5" stroke="var(--pos)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Servidor Ubuntu + Docker + PostgreSQL funcionando en 192.168.210.2 (dentro de Proxmox / red Gus-Crypto)</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--pos-soft)"/><path d="M4.5 8.3L7 10.8L11.5 5.5" stroke="var(--pos)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> GitHub (Cryptogus66) para versionar el código del bot</li>
+        </ul>
+      </div>
+      <div class="status-col need">
+        <h3>Falta crear</h3>
+        <ul class="status-list">
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg> API key de trading en el exchange elegido (permisos acotados, sin retiro) — WEEX o el que termine priorizándose</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg> Bot de Telegram (vía @BotFather)</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg> Cuenta gratuita de Cloudflare + túnel configurado</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg> Docker Compose con los 4 contenedores (cloudflared, bot-core, frontend, postgres) todavía no escrito</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg> Diseñar el "pozo de reserva" (segunda wallet para el modo fijo)</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg> Confirmar tarifas oficiales de MEXC por API y decidir si se cambia de exchange principal</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Esto queda guardado junto con el resto en el proyecto <strong>Estrategias de Trading</strong>. El Diagrama 4 es un primer borrador de arquitectura para discutir — nada de esto se instaló ni se escribió en código todavía.
+  </footer>
+
+</div>
+
+</body></html>
